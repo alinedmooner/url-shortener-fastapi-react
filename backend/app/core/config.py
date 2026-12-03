@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     :ivar rate_limit_enabled: toggle used by tests and local tooling.
     """
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
 
     database_url: str = "postgresql+asyncpg://shortener:shortener@localhost:5433/shortener"
     redis_url: str = "redis://localhost:6380/0"

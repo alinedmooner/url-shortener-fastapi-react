@@ -1,5 +1,5 @@
 # Common developer commands. Run `make help` for the list.
-.PHONY: help up down api web migrate test test-api test-web lint fmt check
+.PHONY: help up down api web migrate test test-api test-web e2e prod prod-down lint fmt check
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -26,6 +26,15 @@ test-api: ## Backend tests with coverage (needs Docker)
 
 test-web: ## Frontend tests with coverage
 	cd frontend && pnpm test:coverage
+
+prod: ## Build and run the full stack on http://localhost:8080
+	docker compose --profile prod up -d --build --wait
+
+prod-down: ## Stop the full stack
+	docker compose --profile prod down
+
+e2e: ## End-to-end tests against the full stack (run `make prod` first)
+	cd frontend && pnpm test:e2e
 
 lint: ## Lint and type-check both apps
 	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy

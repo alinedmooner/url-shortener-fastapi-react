@@ -1,6 +1,15 @@
-# Local development services. Start with: docker compose up -d
+# Development:  docker compose up -d             (PostgreSQL + Redis only)
+# Full stack:   docker compose --profile prod up -d --build
+#               -> http://localhost:8080 (client, API and short links via Caddy)
 # Host ports 5433/6380 avoid clashes with a locally installed PostgreSQL/Redis.
 name: url-shortener
+
+x-api-env: &api-env
+  DATABASE_URL: postgresql+asyncpg://shortener:${POSTGRES_PASSWORD:-shortener}@db:5432/shortener
+  REDIS_URL: redis://redis:6379/0
+  SHORT_BASE_URL: ${SHORT_BASE_URL:-http://localhost:8080}
+  SQIDS_ALPHABET: ${SQIDS_ALPHABET:-}
+  IP_HASH_SALT: ${IP_HASH_SALT:-change-me}
 
 services:
   db:
@@ -25,5 +34,34 @@ services:
       interval: 5s
       retries: 10
 
+  # Release step: apply migrations once, before the API starts.
+  migrate:
+    profiles: [prod]
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: *api-env
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    profiles: [prod]
+    build: ./backend
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    profiles: [prod]
+    build: ./frontend
+    ports: ["127.0.0.1:8080:80"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - caddy_data:/data
+    depends_on:
+      api: { condition: service_healthy }
+
 volumes:
   pgdata:
+  caddy_data:

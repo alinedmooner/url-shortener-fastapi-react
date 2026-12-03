@@ -1,0 +1,35 @@
+# One host serves the client, the API and the short links.
+#   /api/*            -> FastAPI
+#   /<code>           -> FastAPI redirect (codes are 4-32 of [A-Za-z0-9_-], no dots)
+#   everything else   -> the static build, with SPA fallback
+# In production, set SITE_ADDRESS to a domain (for example app.example.com) and
+# Caddy provisions HTTPS automatically. A second, shorter host for redirects
+# only can be added with another site block that proxies everything to the API.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+
+	@api path /api/*
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	@code path_regexp code ^/[A-Za-z0-9_-]{4,32}$
+	handle @code {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}

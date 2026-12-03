@@ -63,6 +63,9 @@ markers = ["integration: needs Docker (PostgreSQL/Redis containers)"]
 [tool.coverage.run]
 source = ["app"]
 branch = true
+# SQLAlchemy's asyncio layer runs on greenlets; without this, code after an
+# awaited database call is reported as uncovered.
+concurrency = ["thread", "greenlet"]
 
 [tool.coverage.report]
 fail_under = 90

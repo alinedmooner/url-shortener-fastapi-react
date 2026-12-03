@@ -11,9 +11,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routers import health
+from app.api.errors import register_exception_handlers
+from app.api.routers import health, links
 from app.core.config import Settings, get_settings
 from app.db.session import build_sessionmaker
+from app.services.codes import SqidsCodeGenerator
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -33,6 +35,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """
         app.state.settings = settings
         app.state.sessionmaker = build_sessionmaker(settings)
+        app.state.code_generator = SqidsCodeGenerator(
+            alphabet=settings.sqids_alphabet, min_length=settings.code_min_length
+        )
         try:
             yield
         finally:
@@ -45,7 +50,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Content-Type"],
     )
+    register_exception_handlers(app)
     app.include_router(health.router, prefix="/api")
+    app.include_router(links.router, prefix="/api")
     return app
 
 

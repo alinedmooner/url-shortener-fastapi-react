@@ -11,10 +11,15 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
+from asgi_lifespan import LifespanManager
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
 from testcontainers.community.postgres import PostgresContainer
+
+from app.core.config import Settings
+from app.main import create_app
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
@@ -73,3 +78,27 @@ async def engine(migrated_url: str) -> AsyncIterator[AsyncEngine]:
         async with eng.begin() as conn:
             await conn.execute(text("TRUNCATE links, clicks RESTART IDENTITY CASCADE"))
         await eng.dispose()
+
+
+@pytest.fixture
+async def api(engine: AsyncEngine, migrated_url: str) -> AsyncIterator[AsyncClient]:
+    """Yield an HTTP client for an app wired to the migrated test database.
+
+    Depends on ``engine`` so every row the test creates is truncated afterwards.
+
+    :param engine: cleanup fixture for the test database.
+    :param migrated_url: URL of the migrated database.
+    :returns: an async iterator yielding the client.
+    """
+    settings = Settings(
+        _env_file=None,
+        database_url=migrated_url,
+        short_base_url="http://sho.rt",
+        rate_limit_enabled=False,
+    )
+    app = create_app(settings)
+    async with (
+        LifespanManager(app) as manager,
+        AsyncClient(transport=ASGITransport(app=manager.app), base_url="http://test") as client,
+    ):
+        yield client

@@ -11,6 +11,11 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import Settings
+from app.repositories.links import LinkRepository
+from app.services.codes import AliasPolicy, CodeGenerator
+from app.services.links import LinkService
+
 
 async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
     """Open one database session for the duration of a request.
@@ -23,3 +28,39 @@ async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
 
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
+
+
+def get_settings_dep(request: Request) -> Settings:
+    """Return the settings the application was created with.
+
+    :param request: current request.
+    :returns: the application's :class:`Settings`.
+    """
+    settings: Settings = request.app.state.settings
+    return settings
+
+
+SettingsDep = Annotated[Settings, Depends(get_settings_dep)]
+
+
+def get_link_service(request: Request, session: SessionDep, settings: SettingsDep) -> LinkService:
+    """Assemble a :class:`LinkService` for one request.
+
+    The code generator is stateless and built once in the lifespan; the
+    repository is bound to the request's session.
+
+    :param request: current request, used to reach shared resources.
+    :param session: the request's database session.
+    :param settings: application settings.
+    :returns: a ready-to-use service.
+    """
+    generator: CodeGenerator = request.app.state.code_generator
+    return LinkService(
+        links=LinkRepository(session),
+        generator=generator,
+        aliases=AliasPolicy(generator),
+        short_base_url=settings.short_base_url,
+    )
+
+
+LinkServiceDep = Annotated[LinkService, Depends(get_link_service)]

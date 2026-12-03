@@ -1,0 +1,43 @@
+/* LAYER 3 · COMPONENT — per-component tokens onto the semantic layer. Override one of these to restyle a single component without touching the theme. components/classes.css consumes them.
+   Declared on every [data-theme] and [data-style] scope as well as :root, so a dark band or a plain block re-resolves them from its own semantic values. */
+:root,[data-theme],[data-style]{
+/* button */
+--btn-h:var(--control-h-md);--btn-h-sm:var(--control-h-sm);--btn-h-lg:var(--control-h-lg);--btn-px:var(--control-px-md);--btn-px-sm:var(--control-px-sm);--btn-px-lg:var(--control-px-lg);--btn-gap:var(--control-gap);--btn-radius:var(--radius-control);--btn-font-size:var(--text-sm);--btn-font-size-lg:var(--text-md);--btn-weight:var(--weight-medium);/* @kind font */
+--btn-primary-bg:var(--primary);--btn-primary-fg:var(--primary-fg);--btn-primary-bg-hover:var(--primary-hover);--btn-primary-bg-active:var(--primary-active);
+--btn-secondary-bg:var(--control-bg);--btn-secondary-fg:var(--text-body);--btn-secondary-border:var(--control-border);--btn-secondary-border-hover:var(--border-strong);--btn-secondary-bg-active:var(--bg-muted);
+--btn-ghost-fg:var(--text-body);--btn-ghost-bg-hover:var(--bg-muted);
+--btn-link-fg:var(--text-body);--btn-link-fg-hover:var(--text-secondary);
+--btn-disabled-opacity:var(--opacity-disabled);/* @kind other */
+/* field & input */
+--field-gap:6px;--field-label-fg:var(--text-body);--field-help-fg:var(--text-secondary);--field-error-fg:var(--danger-fg);
+--input-h:var(--control-h-md);--input-h-sm:var(--control-h-sm);--input-h-lg:var(--control-h-lg);--input-px:12px;--input-px-sm:10px;--input-px-lg:14px;--input-radius:var(--radius-control);--input-font-size:var(--text-sm);--input-font-size-lg:var(--text-md);
+--input-bg:var(--control-bg);--input-fg:var(--text-body);--input-border:var(--control-border);--input-border-hover:var(--control-border-hover);--input-border-focus:var(--control-border-focus);--input-border-error:var(--danger);--input-placeholder:var(--control-placeholder);--input-disabled-bg:var(--control-disabled-bg);--input-disabled-fg:var(--text-disabled);--input-affix-fg:var(--text-tertiary);
+/* checkbox & radio */
+--check-size:18px;--check-radius:var(--radius-sm);--check-bg:var(--control-bg);--check-border:var(--control-border);--check-border-hover:var(--control-border-hover);--check-bg-on:var(--primary);--check-fg-on:var(--primary-fg);
+/* switch */
+--switch-w:36px;--switch-h:20px;--switch-thumb:16px;--switch-w-sm:28px;--switch-h-sm:16px;--switch-thumb-sm:12px;--switch-track:var(--control-border);--switch-track-hover:var(--control-border-hover);--switch-track-on:var(--primary);--switch-thumb-bg:var(--control-bg);
+/* card */
+--card-bg:var(--surface-card);--card-fg:var(--text-body);--card-border:var(--border-hairline);--card-border-hover:var(--border-strong);--card-radius:var(--radius-card);--card-pad:var(--space-6);--card-pad-sm:var(--space-4);--card-pad-lg:var(--space-8);--card-gap:var(--space-2);--card-media-bg:var(--bg-muted);--card-media-ratio:16/10;/* @kind other */
+/* badge */
+--badge-h:22px;--badge-h-sm:18px;--badge-px:8px;--badge-px-sm:6px;--badge-radius:var(--radius-full);--badge-font-size:var(--text-xs);--badge-font-size-sm:var(--text-2xs);--badge-bg:var(--bg-muted);--badge-fg:var(--text-body);
+/* tag */
+--tag-h:28px;--tag-h-sm:24px;--tag-px:12px;--tag-px-sm:10px;--tag-radius:var(--radius-full);--tag-font-size:var(--text-sm);--tag-bg:var(--control-bg);--tag-fg:var(--text-body);--tag-border:var(--control-border);--tag-border-hover:var(--border-strong);--tag-bg-on:var(--primary);--tag-fg-on:var(--primary-fg);
+/* tabs */
+--tabs-border:var(--border-hairline);--tab-gap:var(--space-6);--tab-gap-sm:var(--space-4);--tab-pad-b:12px;--tab-fg:var(--text-secondary);--tab-fg-on:var(--text-body);--tab-indicator:var(--border-strong);--tab-indicator-w:var(--border-w-strong);--tab-font-size:var(--text-sm);
+--tab-seg-h:30px;--tab-seg-h-sm:24px;--tab-seg-radius:var(--radius-sm);--tab-seg-bg-on:var(--primary);--tab-seg-fg-on:var(--primary-fg);
+/* dialog */
+--dialog-w:480px;--dialog-w-sm:400px;--dialog-w-lg:720px;--dialog-bg:var(--surface-raised);--dialog-fg:var(--text-body);--dialog-radius:var(--radius-dialog);--dialog-shadow:var(--shadow-lg);--dialog-pad:var(--space-6);--dialog-overlay:var(--surface-overlay);
+/* toast — sits on the inverse surface, so its colours are set explicitly per theme */
+--toast-w:360px;--toast-bg:var(--surface-inverse);--toast-fg:var(--text-inverse);--toast-muted:var(--gray-400);--toast-radius:var(--radius-card);--toast-shadow:var(--shadow-lg);--toast-success:var(--green-300);--toast-warning:var(--amber-300);--toast-danger:var(--red-300);
+/* tooltip */
+--tooltip-bg:var(--surface-inverse);--tooltip-fg:var(--text-inverse);--tooltip-radius:var(--radius-sm);--tooltip-font-size:var(--text-xs);--tooltip-shadow:var(--shadow-md);--tooltip-offset:6px;--tooltip-delay:300ms;/* @kind other */--tooltip-max-w:280px;
+/* loader — the mark's dots in sequence */
+--loader-cycle:1.2s;/* @kind other */--loader-dim:.25;/* @kind other */
+/* section header */
+--section-rule:var(--border-strong);--section-rule-soft:var(--border-hairline);--section-pad-t:var(--space-4);--section-index-fg:var(--text-secondary);--section-desc-fg:var(--text-secondary);
+/* nav link */
+--navlink-fg:var(--text-secondary);--navlink-fg-on:var(--text-body);--navlink-dot:5px;--navlink-font-size:var(--text-sm);
+/* logo (per-instance sizes are set inline from the mark size) */
+--logo-fg:var(--text-body);--logo-tracking:.01em;/* @kind font */--logo-word-spacing:-.1em;/* @kind font */
+}
+[data-theme="dark"]{--toast-muted:var(--gray-600);--toast-success:var(--green-700);--toast-warning:var(--amber-700);--toast-danger:var(--red-700)}

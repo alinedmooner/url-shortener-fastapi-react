@@ -150,7 +150,7 @@ describe('Toast', () => {
 
   it('dismisses itself after its duration', () => {
     vi.useFakeTimers()
-    const onDismiss = vi.fn()
+    const onDismiss = vi.fn<() => void>()
     render(<Toast title="Link copied." tone="success" onDismiss={onDismiss} duration={3000} />)
 
     expect(screen.getByRole('status')).toHaveTextContent('Link copied.')

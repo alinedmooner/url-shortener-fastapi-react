@@ -1,0 +1,16 @@
+/*
+ * Alined Labs design system, in cascade order. Vendored from the design system
+ * package; do not edit these files here (see ../README.md).
+ *   1. fonts       self-hosted Onest and JetBrains Mono + metric-matched fallbacks
+ *   2. primitives  raw scales (colour ramps, type, space, radius, motion)
+ *   3. semantic    purpose aliases + [data-theme="dark"] overrides
+ *   4. components  per-component tokens
+ *   5. base        reset, headings, links, utilities
+ *   6. classes     component classes (.al-btn, .al-card, ...)
+ */
+@import './fonts.css';
+@import './primitives.css';
+@import './semantic.css';
+@import './components.css';
+@import './base.css';
+@import './classes.css';

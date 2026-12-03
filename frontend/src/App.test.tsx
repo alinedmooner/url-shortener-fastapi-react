@@ -15,3 +15,16 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: /skip to content/i })).toHaveAttribute('href', '#main')
   })
 })
+
+describe('App theme switch', () => {
+  it('flips the label after switching', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
+    const user = userEvent.setup()
+    localStorage.clear()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /switch to dark theme/i }))
+
+    expect(screen.getByRole('button', { name: /switch to light theme/i })).toBeInTheDocument()
+  })
+})

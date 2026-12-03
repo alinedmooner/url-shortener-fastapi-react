@@ -3,3 +3,5 @@ coverage
 node_modules
 pnpm-lock.yaml
 src/design-system/fonts
+src/design-system/styles/*.css
+!src/design-system/styles/index.css

@@ -3,7 +3,7 @@
  */
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider, useTheme } from './theme'
 import { ToastProvider, useToast } from './toast'
 
@@ -88,5 +88,31 @@ describe('ToastProvider', () => {
 
     await user.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+})
+
+describe('ThemeProvider without a saved choice', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    document.documentElement.removeAttribute('data-theme')
+  })
+
+  it('follows the operating system preference', () => {
+    localStorage.clear()
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('dark') }))
+
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>,
+    )
+
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+  })
+})
+
+describe('useToast', () => {
+  it('throws a helpful error outside its provider', () => {
+    expect(() => render(<ToastProbe />)).toThrow(/ToastProvider/)
   })
 })

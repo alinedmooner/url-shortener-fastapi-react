@@ -1,3 +1,61 @@
-:root {
-  color-scheme: light dark;
+/*
+ * App layout. Values come from the design system's semantic tokens only.
+ */
+@import './design-system/styles/index.css';
+
+body {
+  background: var(--bg);
+  min-height: 100dvh;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.shell__bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  height: var(--nav-h);
+  border-bottom: var(--hairline);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.shell__bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.shell__bar-inner .al-logo {
+  color: var(--text-body);
+  text-decoration: none;
+}
+
+.shell__main {
+  flex: 1;
+  padding-block: var(--space-16) var(--space-24);
+  display: grid;
+  gap: var(--space-16);
+}
+
+.shell__footer {
+  padding-block: var(--space-6);
+  border-top: var(--hairline);
+  color: var(--text-secondary);
+  font: var(--type-body-sm);
+}
+
+.page__intro {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--container-narrow);
+}
+
+.page__lede {
+  font: var(--type-lead);
 }

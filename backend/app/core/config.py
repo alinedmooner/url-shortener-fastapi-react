@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     :ivar redirect_status: HTTP status used for redirects (302 keeps analytics accurate).
     :ivar link_cache_ttl: seconds a resolved link stays in the cache.
     :ivar ip_hash_salt: secret salt used to hash visitor IPs before storing them.
-    :ivar rate_limit_create: slowapi limit string for link creation.
+    :ivar rate_limit_create: link creation limit per client IP, e.g. ``20/minute``.
     :ivar rate_limit_enabled: toggle used by tests and local tooling.
     """
 

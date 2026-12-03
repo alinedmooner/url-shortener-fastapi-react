@@ -10,7 +10,6 @@ dependencies = [
     "fastapi[standard]>=0.165.0",
     "pydantic-settings>=2.16.3",
     "redis>=5",
-    "slowapi>=0.1.10",
     "sqids>=0.5.2",
     "sqlalchemy[asyncio]>=2.1.9",
 ]
@@ -55,7 +54,7 @@ plugins = ["pydantic.mypy"]
 files = ["app"]
 
 [[tool.mypy.overrides]]
-module = ["slowapi.*", "sqids.*", "testcontainers.*"]
+module = ["sqids.*", "testcontainers.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

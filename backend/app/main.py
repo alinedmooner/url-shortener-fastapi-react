@@ -10,11 +10,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from redis.asyncio import Redis
 
 from app.api.errors import register_exception_handlers
+from app.api.ratelimit import RateLimiter
 from app.api.routers import health, links, redirect
 from app.core.config import Settings, get_settings
 from app.db.session import build_sessionmaker
+from app.services.cache import RedisLinkCache
 from app.services.codes import SqidsCodeGenerator
 
 
@@ -25,6 +28,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     :returns: the configured application.
     """
     settings = settings or get_settings()
+    create_limiter = RateLimiter(
+        "create", settings.rate_limit_create, enabled=settings.rate_limit_enabled
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -38,9 +44,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.code_generator = SqidsCodeGenerator(
             alphabet=settings.sqids_alphabet, min_length=settings.code_min_length
         )
+        app.state.redis = Redis.from_url(settings.redis_url, decode_responses=True)
+        app.state.link_cache = RedisLinkCache(app.state.redis)
+        app.state.create_limiter = create_limiter
         try:
             yield
         finally:
+            await app.state.redis.aclose()
             await app.state.sessionmaker.kw["bind"].dispose()
 
     app = FastAPI(title="URL shortener", version="0.1.0", lifespan=lifespan)

@@ -1,0 +1,31 @@
+/* LAYER 1 · PRIMITIVES — raw values with no meaning attached. Change rarely. Nothing in a component references this file directly; go through semantic.css. */
+:root{
+/* colour — from the brand sheet: pure black ink, white, a #FAFAFA canvas, a pure neutral ramp */
+--ink:#000000;--paper:#FFFFFF;--canvas:#FAFAFA;
+--gray-50:#FAFAFA;--gray-100:#F5F5F5;--gray-200:#E5E5E5;--gray-300:#D4D4D4;--gray-400:#A3A3A3;--gray-500:#737373;--gray-600:#525252;--gray-700:#404040;--gray-800:#262626;--gray-900:#171717;--gray-950:#0A0A0A;
+--green-50:#E8F6EE;--green-300:#4FC783;--green-500:#1F9D55;--green-700:#157A40;
+--amber-50:#FFF6DB;--amber-300:#FFC640;--amber-500:#F2A900;--amber-700:#9A6700;
+--red-50:#FDECEA;--red-300:#F97066;--red-500:#D92D20;--red-700:#B42318;
+/* type */
+--font-sans:"Onest","Onest Fallback",ui-sans-serif,system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif;
+--font-mono:"JetBrains Mono","JetBrains Mono Fallback",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--text-2xs:11px;--text-xs:12px;--text-sm:14px;--text-md:16px;--text-lg:18px;--text-xl:22px;--text-2xl:28px;--text-3xl:36px;--text-4xl:48px;--text-5xl:64px;--text-6xl:88px;--text-7xl:120px;
+--leading-none:1;/* @kind font */--leading-tight:1.05;/* @kind font */--leading-snug:1.2;/* @kind font */--leading-normal:1.5;/* @kind font */--leading-relaxed:1.65;/* @kind font */
+--tracking-tighter:-0.035em;/* @kind font */--tracking-tight:-0.025em;/* @kind font */--tracking-snug:-0.01em;/* @kind font */--tracking-normal:0;/* @kind font */--tracking-wide:0.06em;/* @kind font */--tracking-wider:0.1em;/* @kind font */
+--weight-regular:400;/* @kind font */--weight-medium:500;/* @kind font */--weight-semibold:600;/* @kind font */--weight-bold:700;/* @kind font */--weight-black:900;/* @kind font */
+/* space — 4px base */
+--space-0:0;--space-px:1px;--space-05:2px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;--space-20:80px;--space-24:96px;--space-32:128px;--space-40:160px;
+/* size */
+--icon-xs:12px;--icon-sm:16px;--icon-md:20px;--icon-lg:24px;--icon-xl:32px;
+--container-max:1280px;--container-wide:1440px;--container-narrow:720px;
+/* shape */
+--radius-none:0;--radius-sm:4px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-full:999px;
+--border-w:1px;--border-w-strong:2px;
+/* motion */
+--duration-instant:80ms;/* @kind other */--duration-fast:140ms;/* @kind other */--duration-base:220ms;/* @kind other */--duration-slow:360ms;/* @kind other */--duration-reveal:640ms;/* @kind other */--duration-scene:1200ms;/* @kind other */
+--ease-standard:cubic-bezier(.2,0,0,1);/* @kind other */--ease-enter:cubic-bezier(.16,1,.3,1);/* @kind other */--ease-exit:cubic-bezier(.7,0,.84,0);/* @kind other */--ease-linear:linear;/* @kind other */
+/* misc */
+--opacity-disabled:.45;/* @kind other */--opacity-muted:.64;/* @kind other */
+--blur-glass:12px;
+--z-base:0;/* @kind other */--z-sticky:100;/* @kind other */--z-dropdown:200;/* @kind other */--z-overlay:300;/* @kind other */--z-dialog:400;/* @kind other */--z-toast:500;/* @kind other */--z-tooltip:600;/* @kind other */
+}

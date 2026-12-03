@@ -1,0 +1,89 @@
+/* LAYER 2 · SEMANTIC — purpose aliases onto primitives. This is the layer pages and components should reach for, and the only layer the dark theme overrides. */
+:root{
+/* backgrounds & surfaces */
+--bg:var(--canvas);--bg-subtle:var(--gray-100);--bg-muted:var(--gray-200);--bg-inverse:var(--ink);--bg-base:var(--paper);
+--surface-tone:var(--gray-100);--surface-tone-hover:var(--gray-200);
+--surface-card:var(--paper);--surface-raised:var(--paper);--surface-sunken:var(--gray-100);--surface-overlay:rgba(0,0,0,.56);--surface-inverse:var(--ink);
+/* text */
+--text-body:var(--ink);--text-secondary:var(--gray-600);--text-tertiary:var(--gray-500);--text-disabled:var(--gray-400);--text-inverse:var(--paper);--text-link:var(--ink);
+/* borders */
+--border-hairline:var(--gray-200);--border-default:var(--gray-300);--border-strong:var(--ink);--border-inverse:var(--gray-700);
+/* interactive — primary is ink. No accent colour yet: the accent aliases resolve to neutrals so a colour can be introduced later by editing this block only */
+--primary:var(--ink);--primary-hover:var(--gray-800);--primary-active:var(--gray-900);--primary-fg:var(--paper);
+--accent:var(--ink);--accent-hover:var(--gray-800);--accent-active:var(--gray-900);--accent-subtle:var(--gray-100);--accent-muted:var(--gray-200);--text-accent:var(--ink);--text-on-accent:var(--paper);
+--control-bg:var(--paper);--control-border:var(--gray-300);--control-border-hover:var(--gray-500);--control-border-focus:var(--ink);--control-placeholder:var(--gray-500);--control-disabled-bg:var(--gray-100);
+/* status — functional colour only (validation, state), never decoration */
+--success:var(--green-500);--success-fg:var(--green-700);--success-bg:var(--green-50);
+--warning:var(--amber-500);--warning-fg:var(--amber-700);--warning-bg:var(--amber-50);
+--danger:var(--red-500);--danger-fg:var(--red-700);--danger-bg:var(--red-50);
+--info:var(--ink);--info-fg:var(--ink);--info-bg:var(--gray-100);
+--selection-bg:var(--ink);--selection-fg:var(--paper);
+/* type roles — usable as `font: var(--type-…)` */
+--type-display-xl:var(--weight-semibold) var(--text-7xl)/var(--leading-none) var(--font-sans);
+--type-display:var(--weight-semibold) var(--text-6xl)/var(--leading-none) var(--font-sans);
+--type-h1:var(--weight-semibold) var(--text-5xl)/var(--leading-tight) var(--font-sans);
+--type-h2:var(--weight-semibold) var(--text-4xl)/var(--leading-tight) var(--font-sans);
+--type-h3:var(--weight-semibold) var(--text-3xl)/var(--leading-snug) var(--font-sans);
+--type-h4:var(--weight-semibold) var(--text-2xl)/var(--leading-snug) var(--font-sans);
+--type-h5:var(--weight-semibold) var(--text-xl)/var(--leading-snug) var(--font-sans);
+--type-lead:var(--weight-regular) var(--text-xl)/var(--leading-normal) var(--font-sans);
+--type-body-lg:var(--weight-regular) var(--text-lg)/var(--leading-relaxed) var(--font-sans);
+--type-body:var(--weight-regular) var(--text-md)/var(--leading-normal) var(--font-sans);
+--type-body-sm:var(--weight-regular) var(--text-sm)/var(--leading-normal) var(--font-sans);
+--type-caption:var(--weight-regular) var(--text-xs)/var(--leading-normal) var(--font-sans);
+--type-label:var(--weight-medium) var(--text-sm)/var(--leading-snug) var(--font-sans);
+--type-eyebrow:var(--weight-medium) var(--text-xs)/var(--leading-snug) var(--font-mono);
+--type-mono:var(--weight-regular) var(--text-sm)/var(--leading-normal) var(--font-mono);
+--type-mono-xs:var(--weight-regular) var(--text-2xs)/var(--leading-normal) var(--font-mono);
+--measure:65ch;
+/* layout */
+--container-pad:var(--space-6);--container-pad-lg:var(--space-12);
+--grid-cols:12;/* @kind other */--grid-gutter:var(--space-6);--grid-row:var(--space-2);
+--section-gap:var(--space-24);--section-gap-sm:var(--space-16);
+--nav-h:64px;
+/* control sizing */
+--control-h-sm:32px;--control-h-md:40px;--control-h-lg:48px;--control-px-sm:12px;--control-px-md:16px;--control-px-lg:20px;--control-gap:var(--space-2);
+--target-min:24px;
+/* shape roles — circles belong to the mark; everything else is softly rounded */
+--radius-control:var(--radius-md);--radius-card:var(--radius-lg);--radius-dialog:var(--radius-xl);--radius-pill:var(--radius-full);
+--hairline:var(--border-w) solid var(--border-hairline);--rule:var(--border-w) solid var(--border-default);--rule-strong:var(--border-w) solid var(--border-strong);
+/* elevation — only floating layers cast shadows */
+--shadow-none:none;
+--shadow-sm:0 1px 2px rgba(0,0,0,.05);
+--shadow-md:0 1px 2px rgba(0,0,0,.05),0 8px 24px -8px rgba(0,0,0,.12);
+--shadow-lg:0 2px 4px rgba(0,0,0,.05),0 24px 48px -16px rgba(0,0,0,.2);
+--shadow-inset:inset 0 1px 0 rgba(255,255,255,.6);
+/* focus — never removed */
+--focus-ring:0 0 0 2px var(--bg),0 0 0 4px var(--border-strong);
+--focus-outline:var(--border-w-strong) solid var(--border-strong);--focus-offset:2px;
+/* motion roles */
+--transition-color:color var(--duration-fast) var(--ease-standard),background-color var(--duration-fast) var(--ease-standard),border-color var(--duration-fast) var(--ease-standard);/* @kind other */
+--transition-transform:transform var(--duration-base) var(--ease-standard);/* @kind other */
+--transition-fade:opacity var(--duration-base) var(--ease-standard);/* @kind other */
+--transition-all:all var(--duration-base) var(--ease-standard);/* @kind other */
+--reveal-x:-8px;/* @kind other */--reveal-y:8px;/* @kind other */--reveal-stagger:60ms;/* @kind other */
+--nudge:3px;/* @kind other */
+--press-scale:.98;/* @kind other */
+--perspective:1200px;/* @kind other */--tilt-max:6deg;/* @kind other */--depth-lift:24px;/* @kind other */
+color-scheme:light;
+}
+[data-theme="dark"]{
+--bg:var(--ink);--bg-subtle:var(--gray-950);--bg-muted:var(--gray-900);--bg-inverse:var(--paper);--bg-base:var(--ink);
+--surface-tone:var(--gray-900);--surface-tone-hover:var(--gray-800);
+--surface-card:var(--gray-950);--surface-raised:var(--gray-900);--surface-sunken:var(--gray-950);--surface-overlay:rgba(0,0,0,.7);--surface-inverse:var(--paper);
+--text-body:var(--paper);--text-secondary:var(--gray-300);--text-tertiary:var(--gray-400);--text-disabled:var(--gray-600);--text-inverse:var(--ink);--text-link:var(--paper);
+--border-hairline:var(--gray-800);--border-default:var(--gray-700);--border-strong:var(--paper);--border-inverse:var(--gray-300);
+--primary:var(--paper);--primary-hover:var(--gray-200);--primary-active:var(--gray-300);--primary-fg:var(--ink);
+--accent:var(--paper);--accent-hover:var(--gray-200);--accent-active:var(--gray-300);--accent-subtle:var(--gray-900);--accent-muted:var(--gray-800);--text-accent:var(--paper);--text-on-accent:var(--ink);
+--control-bg:var(--gray-950);--control-border:var(--gray-700);--control-border-hover:var(--gray-500);--control-border-focus:var(--paper);--control-placeholder:var(--gray-500);--control-disabled-bg:var(--gray-900);
+--success-fg:var(--green-300);--success-bg:rgba(31,157,85,.16);--warning-fg:var(--amber-300);--warning-bg:rgba(242,169,0,.16);--danger-fg:var(--red-300);--danger-bg:rgba(217,45,32,.18);--info-fg:var(--paper);--info-bg:var(--gray-900);
+--selection-bg:var(--paper);--selection-fg:var(--ink);
+--shadow-sm:0 1px 2px rgba(0,0,0,.5);
+--shadow-md:0 1px 2px rgba(0,0,0,.5),0 8px 24px -8px rgba(0,0,0,.7);
+--shadow-lg:0 2px 4px rgba(0,0,0,.5),0 24px 48px -16px rgba(0,0,0,.85);
+--shadow-inset:inset 0 1px 0 rgba(255,255,255,.06);
+color-scheme:dark;
+}
+/* Composites re-resolve inside any themed or styled scope, so a [data-theme] band or a [data-style] block gets its own hairlines and focus ring. */
+[data-theme],[data-style]{--hairline:var(--border-w) solid var(--border-hairline);--rule:var(--border-w) solid var(--border-default);--rule-strong:var(--border-w) solid var(--border-strong);--focus-ring:0 0 0 2px var(--bg),0 0 0 4px var(--border-strong);--focus-outline:var(--border-w-strong) solid var(--border-strong)}
+@media (prefers-reduced-motion:reduce){:root{--duration-instant:0ms;/* @kind other */--duration-fast:0ms;/* @kind other */--duration-base:0ms;/* @kind other */--duration-slow:0ms;/* @kind other */--duration-reveal:0ms;/* @kind other */--duration-scene:0ms;/* @kind other */--reveal-x:0px;/* @kind other */--reveal-y:0px;/* @kind other */--nudge:0px;/* @kind other */--tilt-max:0deg;/* @kind other */}}

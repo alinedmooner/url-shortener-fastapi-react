@@ -1,11 +1,13 @@
 """Persistence of :class:`~app.models.Link` rows."""
 
-from sqlalchemy import select, text
+from collections.abc import Sequence
+
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import CodeConflictError
-from app.models import Link
+from app.models import Click, Link
 
 
 class LinkRepository:
@@ -61,3 +63,44 @@ class LinkRepository:
         """
         result: Link | None = await self._session.scalar(select(Link).where(Link.code == code))
         return result
+
+    async def list_with_click_counts(
+        self, *, limit: int, offset: int
+    ) -> Sequence[tuple[Link, int]]:
+        """Return a page of links, newest first, each with its click total.
+
+        One grouped ``LEFT JOIN`` avoids an N+1 query per link.
+
+        :param limit: page size.
+        :param offset: rows to skip.
+        :returns: ``(link, click_count)`` rows.
+        """
+        clicks = func.count(Click.id).label("click_count")
+        stmt = (
+            select(Link, clicks)
+            .outerjoin(Click, Click.link_id == Link.id)
+            .group_by(Link.id)
+            .order_by(Link.created_at.desc(), Link.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        return (await self._session.execute(stmt)).all()
+
+    async def count(self) -> int:
+        """Count every link.
+
+        :returns: the number of links.
+        """
+        return int(await self._session.scalar(select(func.count()).select_from(Link)) or 0)
+
+    async def delete_by_code(self, code: str) -> bool:
+        """Delete a link; its clicks go with it (``ON DELETE CASCADE``).
+
+        :param code: case-sensitive short code.
+        :returns: ``True`` if a link was deleted.
+        """
+        deleted = await self._session.scalar(
+            delete(Link).where(Link.code == code).returning(Link.id)
+        )
+        await self._session.commit()
+        return deleted is not None

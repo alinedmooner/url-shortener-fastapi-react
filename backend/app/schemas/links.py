@@ -1,6 +1,6 @@
 """Request and response bodies for ``/api/links``."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, HttpUrl, model_validator
@@ -70,3 +70,40 @@ class LinkOut(BaseModel):
     expires_at: datetime | None
     created_at: datetime
     click_count: int
+
+
+class LinkPage(BaseModel):
+    """One page of links.
+
+    :ivar items: links on this page, newest first.
+    :ivar total: number of links overall.
+    :ivar limit: requested page size.
+    :ivar offset: requested offset.
+    """
+
+    items: list[LinkOut]
+    total: int
+    limit: int
+    offset: int
+
+
+class DailyClicks(BaseModel):
+    """Clicks on one UTC day.
+
+    :ivar day: the calendar day (UTC).
+    :ivar clicks: visits that day.
+    """
+
+    day: date
+    clicks: int
+
+
+class LinkStats(LinkOut):
+    """A link with its analytics.
+
+    :ivar unique_visitors: distinct pseudonymised visitors.
+    :ivar clicks_by_day: one entry per day of the window, oldest first, zero-filled.
+    """
+
+    unique_visitors: int
+    clicks_by_day: list[DailyClicks]

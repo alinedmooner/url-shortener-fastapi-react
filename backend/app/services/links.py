@@ -13,22 +13,9 @@ from app.models import Link
 from app.repositories.clicks import ClickRepository, ClickTotals
 from app.repositories.links import LinkRepository
 from app.schemas.links import LinkCreate
+from app.services.cache import LinkCache
 from app.services.codes import AliasPolicy, CodeGenerator
-
-
-@dataclass(frozen=True, slots=True)
-class ResolvedLink:
-    """The minimum needed to redirect and record a click.
-
-    :ivar link_id: id of the link, for click tracking.
-    :ivar target_url: where to send the visitor.
-    :ivar expires_at: expiry instant, if any (bounds cache lifetimes).
-    """
-
-    link_id: int
-    target_url: str
-    expires_at: datetime | None
-
+from app.services.values import ResolvedLink
 
 _NOT_FOUND = "That link does not exist."
 
@@ -71,7 +58,9 @@ class LinkService:
         clicks: ClickRepository,
         generator: CodeGenerator,
         aliases: AliasPolicy,
+        cache: LinkCache,
         short_base_url: str,
+        cache_ttl: int = 3600,
     ) -> None:
         """Wire the collaborators.
 
@@ -79,12 +68,16 @@ class LinkService:
         :param clicks: click log.
         :param generator: strategy that turns ids into codes.
         :param aliases: rules for user-chosen codes.
+        :param cache: redirect cache (cache-aside).
         :param short_base_url: public origin of short links, used to refuse loops.
+        :param cache_ttl: maximum seconds a resolved link stays cached.
         """
         self._links = links
         self._clicks = clicks
         self._generator = generator
         self._aliases = aliases
+        self._cache = cache
+        self._cache_ttl = cache_ttl
         self._short_host = urlsplit(short_base_url).netloc.lower()
 
     async def create(self, data: LinkCreate) -> Link:
@@ -112,20 +105,32 @@ class LinkService:
         return await self._links.add(link)
 
     async def resolve(self, code: str) -> ResolvedLink:
-        """Find where a code redirects to.
+        """Find where a code redirects to, through the cache.
+
+        On a miss the link is read from PostgreSQL and cached. The cache entry
+        never outlives the link's expiry, so expired links cannot be served.
 
         :param code: case-sensitive short code.
         :returns: the redirect target.
         :raises LinkNotFoundError: if no link has this code.
         :raises LinkGoneError: if the link is disabled or expired.
         """
+        cached = await self._cache.get(code)
+        if cached is not None:
+            return cached
+
         link = await self._get(code)
-        if not link.is_active or (
-            link.expires_at is not None and link.expires_at <= datetime.now(UTC)
-        ):
+        now = datetime.now(UTC)
+        if not link.is_active or (link.expires_at is not None and link.expires_at <= now):
             msg = "That link has expired or was disabled."
             raise LinkGoneError(msg)
-        return ResolvedLink(link.id, link.target_url, link.expires_at)
+
+        resolved = ResolvedLink(link.id, link.target_url, link.expires_at)
+        ttl = self._cache_ttl
+        if link.expires_at is not None:
+            ttl = max(1, min(ttl, int((link.expires_at - now).total_seconds())))
+        await self._cache.set(code, resolved, ttl=ttl)
+        return resolved
 
     async def list_links(self, *, limit: int, offset: int) -> tuple[list[LinkWithClicks], int]:
         """Return a page of links with click totals.
@@ -156,13 +161,14 @@ class LinkService:
         return LinkAnalytics(link, await self._clicks.totals(link.id), series)
 
     async def delete(self, code: str) -> None:
-        """Delete a link and its click history.
+        """Delete a link and its click history, and invalidate its cache entry.
 
         :param code: case-sensitive short code.
         :raises LinkNotFoundError: if no link has this code.
         """
         if not await self._links.delete_by_code(code):
             raise LinkNotFoundError(_NOT_FOUND)
+        await self._cache.delete(code)
 
     async def _get(self, code: str) -> Link:
         """Fetch a link or fail.

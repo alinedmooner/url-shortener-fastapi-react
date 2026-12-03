@@ -2,9 +2,9 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
-from app.api.deps import LinkServiceDep, SettingsDep
+from app.api.deps import LinkServiceDep, SettingsDep, rate_limit_create
 from app.api.presenters import link_out
 from app.schemas.links import DailyClicks, LinkCreate, LinkOut, LinkPage, LinkStats
 
@@ -13,10 +13,16 @@ router = APIRouter(prefix="/links", tags=["links"])
 _ERRORS = {
     409: {"description": "The alias is already taken."},
     422: {"description": "Invalid URL, alias or expiry."},
+    429: {"description": "Too many links created from this address."},
 }
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, responses=_ERRORS)  # type: ignore[arg-type]
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    responses=_ERRORS,  # type: ignore[arg-type]
+    dependencies=[Depends(rate_limit_create)],
+)
 async def create_link(data: LinkCreate, service: LinkServiceDep, settings: SettingsDep) -> LinkOut:
     """Shorten a URL.
 

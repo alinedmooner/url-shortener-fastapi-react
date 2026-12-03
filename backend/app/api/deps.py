@@ -11,6 +11,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.ratelimit import RateLimiter
 from app.core.config import Settings
 from app.repositories.clicks import ClickRepository
 from app.repositories.links import LinkRepository
@@ -48,8 +49,8 @@ SettingsDep = Annotated[Settings, Depends(get_settings_dep)]
 def get_link_service(request: Request, session: SessionDep, settings: SettingsDep) -> LinkService:
     """Assemble a :class:`LinkService` for one request.
 
-    The code generator is stateless and built once in the lifespan; the
-    repository is bound to the request's session.
+    The code generator and the cache are shared, built once in the lifespan;
+    the repositories are bound to the request's session.
 
     :param request: current request, used to reach shared resources.
     :param session: the request's database session.
@@ -62,7 +63,9 @@ def get_link_service(request: Request, session: SessionDep, settings: SettingsDe
         clicks=ClickRepository(session),
         generator=generator,
         aliases=AliasPolicy(generator),
+        cache=request.app.state.link_cache,
         short_base_url=settings.short_base_url,
+        cache_ttl=settings.link_cache_ttl,
     )
 
 
@@ -80,3 +83,13 @@ def get_click_recorder(request: Request, settings: SettingsDep) -> ClickRecorder
 
 
 ClickRecorderDep = Annotated[ClickRecorder, Depends(get_click_recorder)]
+
+
+async def rate_limit_create(request: Request) -> None:
+    """Apply the link-creation limit configured on the application.
+
+    :param request: current request.
+    :raises HTTPException: ``429`` when the client exceeds the limit.
+    """
+    limiter: RateLimiter = request.app.state.create_limiter
+    await limiter(request)

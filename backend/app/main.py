@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import register_exception_handlers
-from app.api.routers import health, links
+from app.api.routers import health, links, redirect
 from app.core.config import Settings, get_settings
 from app.db.session import build_sessionmaker
 from app.services.codes import SqidsCodeGenerator
@@ -53,6 +53,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_exception_handlers(app)
     app.include_router(health.router, prefix="/api")
     app.include_router(links.router, prefix="/api")
+    app.include_router(redirect.router)  # must stay last: /{code} matches any segment
     return app
 
 

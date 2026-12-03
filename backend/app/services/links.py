@@ -4,13 +4,29 @@ Routers translate HTTP into calls on :class:`LinkService`; the service applies
 business rules and talks to storage only through repositories.
 """
 
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
-from app.core.errors import InvalidTargetError
+from app.core.errors import InvalidTargetError, LinkGoneError, LinkNotFoundError
 from app.models import Link
 from app.repositories.links import LinkRepository
 from app.schemas.links import LinkCreate
 from app.services.codes import AliasPolicy, CodeGenerator
+
+
+@dataclass(frozen=True, slots=True)
+class ResolvedLink:
+    """The minimum needed to redirect and record a click.
+
+    :ivar link_id: id of the link, for click tracking.
+    :ivar target_url: where to send the visitor.
+    :ivar expires_at: expiry instant, if any (bounds cache lifetimes).
+    """
+
+    link_id: int
+    target_url: str
+    expires_at: datetime | None
 
 
 class LinkService:
@@ -58,3 +74,22 @@ class LinkService:
         link.target_url = data.target_url_str
         link.expires_at = data.expires_at
         return await self._links.add(link)
+
+    async def resolve(self, code: str) -> ResolvedLink:
+        """Find where a code redirects to.
+
+        :param code: case-sensitive short code.
+        :returns: the redirect target.
+        :raises LinkNotFoundError: if no link has this code.
+        :raises LinkGoneError: if the link is disabled or expired.
+        """
+        link = await self._links.get_by_code(code)
+        if link is None:
+            msg = "That link does not exist."
+            raise LinkNotFoundError(msg)
+        if not link.is_active or (
+            link.expires_at is not None and link.expires_at <= datetime.now(UTC)
+        ):
+            msg = "That link has expired or was disabled."
+            raise LinkGoneError(msg)
+        return ResolvedLink(link.id, link.target_url, link.expires_at)

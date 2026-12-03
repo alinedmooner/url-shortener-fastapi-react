@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.repositories.links import LinkRepository
+from app.services.clicks import ClickRecorder
 from app.services.codes import AliasPolicy, CodeGenerator
 from app.services.links import LinkService
 
@@ -64,3 +65,16 @@ def get_link_service(request: Request, session: SessionDep, settings: SettingsDe
 
 
 LinkServiceDep = Annotated[LinkService, Depends(get_link_service)]
+
+
+def get_click_recorder(request: Request, settings: SettingsDep) -> ClickRecorder:
+    """Build the click recorder from the application's session factory.
+
+    :param request: current request.
+    :param settings: application settings, for the IP salt.
+    :returns: a recorder that opens its own sessions.
+    """
+    return ClickRecorder(request.app.state.sessionmaker, ip_salt=settings.ip_hash_salt)
+
+
+ClickRecorderDep = Annotated[ClickRecorder, Depends(get_click_recorder)]

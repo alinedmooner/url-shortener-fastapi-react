@@ -3,6 +3,7 @@
  */
 import { AppShell } from './app/AppShell'
 import { Providers } from './app/Providers'
+import { ShortenForm } from './features/links/ShortenForm'
 
 /**
  * Render the application.
@@ -20,6 +21,7 @@ export function App() {
             Paste a long URL to get a short one you can share. Every visit is counted.
           </p>
         </header>
+        <ShortenForm />
       </AppShell>
     </Providers>
   )

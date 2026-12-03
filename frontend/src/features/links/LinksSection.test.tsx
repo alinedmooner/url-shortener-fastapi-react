@@ -83,7 +83,10 @@ describe('LinksSection', () => {
       http.get('/api/links', ({ request }) => {
         const offset = new URL(request.url).searchParams.get('offset') ?? '0'
         offsets.push(offset)
-        const items = [makeLink({ code: `code${offset}` })]
+        const count = offset === '0' ? 20 : 5
+        const items = Array.from({ length: count }, (_, i) =>
+          makeLink({ code: `code${Number(offset) + i}` }),
+        )
         return HttpResponse.json(page(items, 25, Number(offset)))
       }),
     )

@@ -1,10 +1,10 @@
 """Tests for short-code generation and custom alias rules."""
 
 import pytest
-from app.core.errors import InvalidAliasError
-from app.services.codes import AliasPolicy, SqidsCodeGenerator
 
 from app.core.config import DEFAULT_ALPHABET
+from app.core.errors import InvalidAliasError
+from app.services.codes import AliasPolicy, SqidsCodeGenerator
 
 
 @pytest.fixture

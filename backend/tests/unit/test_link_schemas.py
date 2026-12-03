@@ -3,8 +3,9 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from app.schemas.links import LinkCreate
 from pydantic import ValidationError
+
+from app.schemas.links import LinkCreate
 
 
 def test_accepts_http_and_https_urls() -> None:

@@ -42,6 +42,9 @@ ignore = ["D203", "D213"]
 "tests/**" = ["S101", "S105", "S106"]
 "migrations/**" = ["D"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"
 

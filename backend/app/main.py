@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routers import health
 from app.core.config import Settings, get_settings
+from app.db.session import build_sessionmaker
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -31,7 +32,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         :returns: an async iterator that yields once the app is ready.
         """
         app.state.settings = settings
-        yield
+        app.state.sessionmaker = build_sessionmaker(settings)
+        try:
+            yield
+        finally:
+            await app.state.sessionmaker.kw["bind"].dispose()
 
     app = FastAPI(title="URL shortener", version="0.1.0", lifespan=lifespan)
     app.add_middleware(

@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.core.config import Settings
+from app.core.config import DEFAULT_ALPHABET, Settings
 
 
 def test_defaults_target_local_development() -> None:
@@ -31,3 +31,12 @@ def test_rejects_alphabet_with_duplicate_characters() -> None:
     """Sqids needs unique characters; duplicates are a configuration error."""
     with pytest.raises(ValueError, match="unique"):
         Settings(_env_file=None, sqids_alphabet="aabcdef")
+
+
+def test_empty_environment_variables_fall_back_to_defaults(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``VAR=`` (as docker compose passes unset variables) means "use the default"."""
+    monkeypatch.setenv("SQIDS_ALPHABET", "")
+
+    assert Settings(_env_file=None).sqids_alphabet == DEFAULT_ALPHABET

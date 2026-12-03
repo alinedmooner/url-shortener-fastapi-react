@@ -62,6 +62,7 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = ["integration: needs Docker (PostgreSQL/Redis containers)"]
+filterwarnings = ["error::sqlalchemy.exc.SADeprecationWarning"]
 
 [tool.coverage.run]
 source = ["app"]

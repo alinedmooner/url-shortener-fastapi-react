@@ -12,6 +12,7 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.repositories.clicks import ClickRepository
 from app.repositories.links import LinkRepository
 from app.services.clicks import ClickRecorder
 from app.services.codes import AliasPolicy, CodeGenerator
@@ -58,6 +59,7 @@ def get_link_service(request: Request, session: SessionDep, settings: SettingsDe
     generator: CodeGenerator = request.app.state.code_generator
     return LinkService(
         links=LinkRepository(session),
+        clicks=ClickRepository(session),
         generator=generator,
         aliases=AliasPolicy(generator),
         short_base_url=settings.short_base_url,
